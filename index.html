@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waqfu - Waqf ya Wajane, Yatima na Visima</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+body{font-family:Arial;margin:0;background:#f5f5f5}
+.header{background:#0a6b3c;color:white;padding:20px;text-align:center}
+.card{background:white;margin:15px;padding:15px;border-radius:12px}
+button{background:#0a6b3c;color:white;border:none;padding:12px;width:100%;border-radius:8px;font-size:16px;cursor:pointer}
+button:disabled{opacity:0.6;cursor:not-allowed}
+input,select{width:100%;padding:10px;margin:8px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+.footer{text-align:center;padding:20px;font-size:13px;color:#555}
+.footer a{color:#0a6b3c;font-weight:bold}
+.warning{background:#fff3cd;padding:12px;border-radius:8px;font-size:13px;color:#856404}
+.login{background:#f59e0b}
+#ujumbe{font-weight:bold;text-align:center}
+.success{color:#0a6b3c}
+.error{color:#dc2626}
+</style>
+</head>
+<body>
+<div class="header"><h1>WAQFU</h1><p>Toa Waqf kwa ajili ya Akhera</p><p style="font-size:13px">Dar es Salaam, Tanzania | Sio Benki, Sio Uwekezaji</p><p style="font-size:12px;background:#064e2b;padding:5px;border-radius:5px">TESTNET MODE - Pesa za Majaribio Tu</p></div>
+
+<div class="card">
+<button class="login" onclick="loginPi()">1. Ingia na Pi (Testnet)</button>
+<p id="mtumiaji" style="text-align:center;font-size:13px">Hujajingia bado</p>
+</div>
+
+<div class="card"><h3>1. Wajane</h3><p>Msaada wa kila mwezi, chakula na kodi</p><button onclick="chagua('Wajane')">Toa Waqf</button></div>
+<div class="card"><h3>2. Yatima</h3><p>Ada, nguo, chakula na matibabu</p><button onclick="chagua('Yatima')">Toa Waqf</button></div>
+<div class="card"><h3>3. Walimu wa Madrasa</h3><p>Mishahara ili wafundishe vizuri</p><button onclick="chagua('Walimu wa Madrasa')">Toa Waqf</button></div>
+<div class="card"><h3>4. Ujenzi wa Misikiti na Madrasa</h3><p>Kujenga na kukarabati</p><button onclick="chagua('Ujenzi wa Misikiti')">Toa Waqf</button></div>
+<div class="card"><h3>5. Uchimbaji wa Visima</h3><p>Maji safi vijijini</p><button onclick="chagua('Visima')">Toa Waqf</button></div>
+
+<div class="card" id="fomu" style="display:none">
+<h3 id="mradi">Toa Waqf</h3>
+<label>Chagua Aina:</label>
+<select id="aina"><option>Toa Pesa (Pi)</option><option>Toa Kitu (Ardhi, Nyumba, Shamba)</option></select>
+<input id="kiasi" type="number" placeholder="Kiasi cha Pi - mfano 1" step="0.01" min="0.01">
+<input id="jina" placeholder="Jina lako">
+<input id="simu" placeholder="Namba ya Simu">
+<button id="btnLipa" onclick="tuma()">Thibitisha Waqf na Lipa kwa Pi</button>
+<p id="ujumbe"></p>
+<div class="warning"><b>ONYO:</b> Kamwe usitume passphrase yako ya Pi kwa mtu yeyote, hata Waqfu. Wallet ya Waqfu inakuja hivi karibuni.</div>
+</div>
+
+<div class="card"><h3>📊 Uwazi</h3><p>Mwezi huu: <b>0 Pi Imepokelewa | 0 Pi Imegawiwa</b></p><p>Orodha kamili itawekwa hapa kila mwezi.</p></div>
+
+<div class="footer">
+<a href="https://docs.google.com/document/d/1Sp6Xdbn2XyaAph8VRMfBQEZCn6PWLi7jlgthGIAPHaE/edit?usp=drivesdk">Privacy Policy</a> |
+<a href="https://docs.google.com/document/d/1qgNAO9Hq_aEmkU6t4AqLQicirsbHEGZ9RwxxoFrKoGA/edit?usp=drivesdk">Terms of Service</a>
+<br><br>
+Contact: waqfu.tanzania@gmail.com<br>
+© 2026 Waqfu - Dar es Salaam, Tanzania
+</div>
+
+<script>
+// TESTNET MODE - sandbox: true
+Pi.init({ version: "2.0", sandbox: true });
+
+let mradiUliochaguliwa = "";
+let user = null;
+
+function chagua(m){
+  mradiUliochaguliwa = m;
+  document.getElementById('fomu').style.display='block';
+  document.getElementById('mradi').innerText='Toa Waqf - '+m;
+  document.getElementById('fomu').scrollIntoView({behavior:'smooth'});
+  document.getElementById('ujumbe').innerText = '';
+}
+
+async function loginPi(){
+  try{
+    const scopes = ['username','payments'];
+    const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
+    user = auth.user;
+    document.getElementById('mtumiaji').innerText = 'Karibu, @' + user.username;
+    alert('Umeingia kama @' + user.username);
+  }catch(e){ alert('Imeshindikana kuingia: ' + e.message); }
+}
+
+function onIncompletePaymentFound(payment){
+  alert('Una malipo ambayo hayajakamilika: ' + payment.identifier + '\nTafadhali kamilisha au ghairi kwenye Pi Wallet.');
+  console.log('Incomplete payment', payment);
+}
+
+function wekaUjumbe(txt, aina){
+  const el = document.getElementById('ujumbe');
+  el.innerText = txt;
+  el.className = aina || '';
+}
+
+async function tuma(){
+  const kiasi = parseFloat(document.getElementById('kiasi').value);
+  const jina = document.getElementById('jina').value.trim();
+  const btn = document.getElementById('btnLipa');
+
+  if(!user){ alert('Tafadhali ingia na Pi kwanza!'); return; }
+  if(!mradiUliochaguliwa){ alert('Chagua mradi kwanza!'); return; }
+  if(!kiasi || kiasi <= 0){ alert('Weka kiasi sahihi cha Pi'); return; }
+  if(!jina){ alert('Weka jina lako'); return; }
+
+  btn.disabled = true;
+  btn.innerText = 'Inaandaa malipo...';
+  wekaUjumbe('Inaandaa malipo ya ' + kiasi + ' Pi kwa ' + mradiUliochaguliwa + '...');
+
+  try{
+    await Pi.createPayment({
+      amount: kiasi,
+      memo: 'Waqf - ' + mradiUliochaguliwa + ' - Waqfu Tanzania (Testnet)',
+      // USIWEKE simu/jina hapa - inaonekana hadharani kwenye blockchain
+      metadata: { mradi: mradiUliochaguliwa, aina: document.getElementById('aina').value }
+    }, {
+      onReadyForServerApproval: (paymentId) => {
+        wekaUjumbe('Malipo yameundwa. Payment ID: ' + paymentId + ' - Inasubiri approval kutoka server (Testnet)...');
+        console.log('Ready for approval', paymentId);
+      },
+      onReadyForServerCompletion: (paymentId, txid) => {
+        wekaUjumbe('✅ Asante! Waqf wako wa ' + kiasi + ' Pi (Testnet) umepokelewa kwa mradi wa ' + mradiUliochaguliwa + '. TxID: ' + txid + ' Kamati itakufata.', 'success');
+        btn.disabled = false;
+        btn.innerText = 'Thibitisha Waqf na Lipa kwa Pi';
+      },
+      onCancel: (paymentId) => {
+        wekaUjumbe('Malipo yameghairiwa.', 'error');
+        btn.disabled = false;
+        btn.innerText = 'Thibitisha Waqf na Lipa kwa Pi';
+      },
+      onError: (error, payment) => {
+        wekaUjumbe('Hitilafu: ' + error.message, 'error');
+        btn.disabled = false;
+        btn.innerText = 'Thibitisha Waqf na Lipa kwa Pi';
+      }
+    });
+    // MUHIMU: Hatuanzishi ujumbe wa mafanikio hapa - tunasubiri onReadyForServerCompletion
+  }catch(e){
+    wekaUjumbe('Hitilafu: ' + e.message, 'error');
+    btn.disabled = false;
+    btn.innerText = 'Thibitisha Waqf na Lipa kwa Pi';
+  }
+}
+</script>
+</body>
+</html>
