@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -19,10 +20,14 @@ input,select{width:100%;padding:10px;margin:8px 0;border:1px solid #ddd;border-r
 #ujumbe{font-weight:bold;text-align:center}
 .success{color:#0a6b3c}
 .error{color:#dc2626}
+.wallet-box{background:#064e2b;color:white;padding:10px;border-radius:8px;font-size:12px;word-break:break-all;margin-top:10px}
+.wallet-box b{color:#f59e0b}
 </style>
 </head>
 <body>
-<div class="header"><h1>WAQFU</h1><p>Toa Waqf kwa ajili ya Akhera</p><p style="font-size:13px">Dar es Salaam, Tanzania | Sio Benki, Sio Uwekezaji</p><p style="font-size:12px;background:#064e2b;padding:5px;border-radius:5px">TESTNET MODE - Pesa za Majaribio Tu</p></div>
+<div class="header"><h1>WAQFU</h1><p>Toa Waqf kwa ajili ya Akhera</p><p style="font-size:13px">Dar es Salaam, Tanzania | Sio Benki, Sio Uwekezaji</p><p style="font-size:12px;background:#064e2b;padding:5px;border-radius:5px">TESTNET MODE - Pesa za Majaribio Tu</p>
+<div class="wallet-box">🏦 <b>Wallet ya Waqfu (Testnet):</b><br>GBZC6KQHLWSOF5NYC36CLP7Q4PJQPGB5HIXJ3BGFHQDWDR6XXPWLIIB3</div>
+</div>
 
 <div class="card">
 <button class="login" onclick="loginPi()">1. Ingia na Pi (Testnet)</button>
@@ -44,10 +49,10 @@ input,select{width:100%;padding:10px;margin:8px 0;border:1px solid #ddd;border-r
 <input id="simu" placeholder="Namba ya Simu">
 <button id="btnLipa" onclick="tuma()">Thibitisha Waqf na Lipa kwa Pi</button>
 <p id="ujumbe"></p>
-<div class="warning"><b>ONYO:</b> Kamwe usitume passphrase yako ya Pi kwa mtu yeyote, hata Waqfu. Wallet ya Waqfu inakuja hivi karibuni.</div>
+<div class="warning"><b>ONYO:</b> Kamwe usitume passphrase yako ya Pi kwa mtu yeyote, hata Waqfu.</div>
 </div>
 
-<div class="card"><h3>📊 Uwazi</h3><p>Mwezi huu: <b>0 Pi Imepokelewa | 0 Pi Imegawiwa</b></p><p>Orodha kamili itawekwa hapa kila mwezi.</p></div>
+<div class="card"><h3>📊 Uwazi</h3><p>Mwezi huu: <b>0 Pi Imepokelewa | 0 Pi Imegawiwa</b></p><p>Orodha kamili itawekwa hapa kila mwezi.</p><p style="font-size:12px;word-break:break-all;background:#f5f5f5;padding:8px;border-radius:6px"><b>Wallet ya kupokea:</b><br>GBZC6KQHLWSOF5NYC36CLP7Q4PJQPGB5HIXJ3BGFHQDWDR6XXPWLIIB3<br><a href="https://testnet.minepi.com/blockexplorer/account/GBZC6KQHLWSOF5NYC36CLP7Q4PJQPGB5HIXJ3BGFHQDWDR6XXPWLIIB3" target="_blank" style="color:#0a6b3c">Angalia kwenye Block Explorer →</a></p></div>
 
 <div class="footer">
 <a href="https://docs.google.com/document/d/1Sp6Xdbn2XyaAph8VRMfBQEZCn6PWLi7jlgthGIAPHaE/edit?usp=drivesdk">Privacy Policy</a> |
@@ -60,6 +65,9 @@ Contact: waqfu.tanzania@gmail.com<br>
 <script>
 // TESTNET MODE - sandbox: true
 Pi.init({ version: "2.0", sandbox: true });
+
+// Wallet ya Waqfu - kwa kuonyesha tu, malipo yanaenda huko kupitia Pi Developer Portal
+const WAQFU_WALLET = "GBZC6KQHLWSOF5NYC36CLP7Q4PJQPGB5HIXJ3BGFHQDWDR6XXPWLIIB3";
 
 let mradiUliochaguliwa = "";
 let user = null;
@@ -82,9 +90,13 @@ async function loginPi(){
   }catch(e){ alert('Imeshindikana kuingia: ' + e.message); }
 }
 
-function onIncompletePaymentFound(payment){
-  alert('Una malipo ambayo hayajakamilika: ' + payment.identifier + '\nTafadhali kamilisha au ghairi kwenye Pi Wallet.');
-  console.log('Incomplete payment', payment);
+async function onIncompletePaymentFound(payment){
+  try{
+    if(payment.transaction && payment.transaction.txid){
+      await fetch('/api/complete', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ paymentId: payment.identifier, txid: payment.transaction.txid }) });
+    }
+  }catch(e){ console.log(e); }
+  alert('Una malipo ambayo hayajakamilika: ' + payment.identifier);
 }
 
 function wekaUjumbe(txt, aina){
@@ -111,35 +123,29 @@ async function tuma(){
     await Pi.createPayment({
       amount: kiasi,
       memo: 'Waqf - ' + mradiUliochaguliwa + ' - Waqfu Tanzania (Testnet)',
-      // USIWEKE simu/jina hapa - inaonekana hadharani kwenye blockchain
       metadata: { mradi: mradiUliochaguliwa, aina: document.getElementById('aina').value }
     }, {
-      onReadyForServerApproval: (paymentId) => {
-        wekaUjumbe('Malipo yameundwa. Payment ID: ' + paymentId + ' - Inasubiri approval kutoka server (Testnet)...');
-        console.log('Ready for approval', paymentId);
+      onReadyForServerApproval: async (paymentId) => {
+        wekaUjumbe('Inatuma kwa server kuidhinisha... Payment ID: ' + paymentId);
+        try{
+          const res = await fetch('/api/approve', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ paymentId }) });
+          const data = await res.json();
+          console.log('Approve result', data);
+          if(!res.ok) throw new Error('Server imeshindwa kuidhinisha');
+          wekaUjumbe('Server imeidhinisha. Subiri uthibitisho wa Wallet...');
+        }catch(err){ wekaUjumbe('Hitilafu ya server kuidhinisha: ' + err.message, 'error'); }
       },
-      onReadyForServerCompletion: (paymentId, txid) => {
-        wekaUjumbe('✅ Asante! Waqf wako wa ' + kiasi + ' Pi (Testnet) umepokelewa kwa mradi wa ' + mradiUliochaguliwa + '. TxID: ' + txid + ' Kamati itakufata.', 'success');
+      onReadyForServerCompletion: async (paymentId, txid) => {
+        wekaUjumbe('Inakamilisha malipo...');
+        try{ await fetch('/api/complete', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ paymentId, txid }) }); }catch(e){ console.log(e); }
+        wekaUjumbe('✅ Asante! Waqf wako wa ' + kiasi + ' Pi (Testnet) umepokelewa kwa mradi wa ' + mradiUliochaguliwa + '. TxID: ' + txid, 'success');
         btn.disabled = false;
         btn.innerText = 'Thibitisha Waqf na Lipa kwa Pi';
       },
-      onCancel: (paymentId) => {
-        wekaUjumbe('Malipo yameghairiwa.', 'error');
-        btn.disabled = false;
-        btn.innerText = 'Thibitisha Waqf na Lipa kwa Pi';
-      },
-      onError: (error, payment) => {
-        wekaUjumbe('Hitilafu: ' + error.message, 'error');
-        btn.disabled = false;
-        btn.innerText = 'Thibitisha Waqf na Lipa kwa Pi';
-      }
+      onCancel: (paymentId) => { wekaUjumbe('Malipo yameghairiwa.', 'error'); btn.disabled = false; btn.innerText = 'Thibitisha Waqf na Lipa kwa Pi'; },
+      onError: (error, payment) => { wekaUjumbe('Hitilafu: ' + error.message, 'error'); btn.disabled = false; btn.innerText = 'Thibitisha Waqf na Lipa kwa Pi'; }
     });
-    // MUHIMU: Hatuanzishi ujumbe wa mafanikio hapa - tunasubiri onReadyForServerCompletion
-  }catch(e){
-    wekaUjumbe('Hitilafu: ' + e.message, 'error');
-    btn.disabled = false;
-    btn.innerText = 'Thibitisha Waqf na Lipa kwa Pi';
-  }
+  }catch(e){ wekaUjumbe('Hitilafu: ' + e.message, 'error'); btn.disabled = false; btn.innerText = 'Thibitisha Waqf na Lipa kwa Pi'; }
 }
 </script>
 </body>
