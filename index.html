@@ -1,6 +1,5 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="sw">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,42 +19,53 @@ input,select{width:100%;padding:10px;margin:8px 0;border:1px solid #ddd;border-r
 #ujumbe{font-weight:bold;text-align:center}
 .success{color:#0a6b3c}
 .error{color:#dc2626}
+.lang-bar{background:#064e2b;padding:8px;text-align:center}
+.lang-bar button{width:auto;padding:6px 14px;margin:0 4px;font-size:13px;background:white;color:#064e2b;border-radius:20px}
+.lang-bar button.active{background:#f59e0b;color:white}
+body[dir="rtl"]{direction:rtl;text-align:right}
+body[dir="rtl"] .card, body[dir="rtl"] input, body[dir="rtl"] select{text-align:right}
 </style>
 </head>
 <body>
-<div class="header"><h1>WAQFU</h1><p>Toa Waqf kwa ajili ya Akhera</p><p style="font-size:13px">Dar es Salaam, Tanzania | Sio Benki, Sio Uwekezaji</p><p style="font-size:12px;background:#064e2b;padding:5px;border-radius:5px">TESTNET MODE - Pesa za Majaribio Tu</p></div>
-
-<div class="card">
-<button class="login" onclick="loginPi()">1. Ingia na Pi (Testnet)</button>
-<p id="mtumiaji" style="text-align:center;font-size:13px">Hujajingia bado</p>
+<div class="lang-bar">
+<button id="btn-sw" class="active" onclick="badiliLugha('sw')">Kiswahili</button>
+<button id="btn-en" onclick="badiliLugha('en')">English</button>
+<button id="btn-ar" onclick="badiliLugha('ar')">العربية</button>
 </div>
 
-<div class="card"><h3>1. Wajane</h3><p>Msaada wa kila mwezi, chakula na kodi</p><button onclick="chagua('Wajane')">Toa Waqf</button></div>
-<div class="card"><h3>2. Yatima</h3><p>Ada, nguo, chakula na matibabu</p><button onclick="chagua('Yatima')">Toa Waqf</button></div>
-<div class="card"><h3>3. Walimu wa Madrasa</h3><p>Mishahara ili wafundishe vizuri</p><button onclick="chagua('Walimu wa Madrasa')">Toa Waqf</button></div>
-<div class="card"><h3>4. Ujenzi wa Misikiti na Madrasa</h3><p>Kujenga na kukarabati</p><button onclick="chagua('Ujenzi wa Misikiti')">Toa Waqf</button></div>
-<div class="card"><h3>5. Uchimbaji wa Visima</h3><p>Maji safi vijijini</p><button onclick="chagua('Visima')">Toa Waqf</button></div>
+<div class="header"><h1>WAQFU</h1><p data-i18n="subtitle">Toa Waqf kwa ajili ya Akhera</p><p style="font-size:13px" data-i18n="location">Dar es Salaam, Tanzania | Sio Benki, Sio Uwekezaji</p><p style="font-size:12px;background:#064e2b;padding:5px;border-radius:5px" data-i18n="testnet">TESTNET MODE - Pesa za Majaribio Tu</p></div>
+
+<div class="card">
+<button class="login" onclick="loginPi()" data-i18n="login">1. Ingia na Pi (Testnet)</button>
+<p id="mtumiaji" style="text-align:center;font-size:13px" data-i18n="notLogged">Hujajingia bado</p>
+</div>
+
+<div class="card"><h3 data-i18n="p1Title">1. Wajane</h3><p data-i18n="p1Desc">Msaada wa kila mwezi, chakula na kodi</p><button onclick="chagua('Wajane')" data-i18n="give">Toa Waqf</button></div>
+<div class="card"><h3 data-i18n="p2Title">2. Yatima</h3><p data-i18n="p2Desc">Ada, nguo, chakula na matibabu</p><button onclick="chagua('Yatima')" data-i18n="give">Toa Waqf</button></div>
+<div class="card"><h3 data-i18n="p3Title">3. Walimu wa Madrasa</h3><p data-i18n="p3Desc">Mishahara ili wafundishe vizuri</p><button onclick="chagua('Walimu wa Madrasa')" data-i18n="give">Toa Waqf</button></div>
+<div class="card"><h3 data-i18n="p4Title">4. Ujenzi wa Misikiti na Madrasa</h3><p data-i18n="p4Desc">Kujenga na kukarabati</p><button onclick="chagua('Ujenzi wa Misikiti')" data-i18n="give">Toa Waqf</button></div>
+<div class="card"><h3 data-i18n="p5Title">5. Uchimbaji wa Visima</h3><p data-i18n="p5Desc">Maji safi vijijini</p><button onclick="chagua('Visima')" data-i18n="give">Toa Waqf</button></div>
 
 <div class="card" id="fomu" style="display:none">
-<h3 id="mradi">Toa Waqf</h3>
-<label>Chagua Aina:</label>
-<select id="aina"><option>Toa Pesa (Pi)</option><option>Toa Kitu (Ardhi, Nyumba, Shamba)</option></select>
+<h3 id="mradi" data-i18n="giveForm">Toa Waqf</h3>
+<label data-i18n="chooseType">Chagua Aina:</label>
+<select id="aina"><option data-i18n="optMoney">Toa Pesa (Pi)</option><option data-i18n="optItem">Toa Kitu (Ardhi, Nyumba, Shamba)</option></select>
 <input id="kiasi" type="number" placeholder="Kiasi cha Pi - mfano 1" step="0.01" min="0.01">
 <input id="jina" placeholder="Jina lako">
 <input id="simu" placeholder="Namba ya Simu">
-<button id="btnLipa" onclick="tuma()">Thibitisha Waqf na Lipa kwa Pi</button>
+<button id="btnLipa" onclick="tuma()" data-i18n="confirm">Thibitisha Waqf na Lipa kwa Pi</button>
 <p id="ujumbe"></p>
-<div class="warning"><b>ONYO:</b> Kamwe usitume passphrase yako ya Pi kwa mtu yeyote, hata Waqfu. Wallet ya Waqfu inakuja hivi karibuni.</div>
+<div class="warning"><b data-i18n="warnTitle">ONYO:</b> <span data-i18n="warnText">Kamwe usitume passphrase yako ya Pi kwa mtu yeyote, hata Waqfu. Wallet ya Waqfu inakuja hivi karibuni.</span></div>
 </div>
 
-<div class="card"><h3>📊 Uwazi</h3><p>Mwezi huu: <b>0 Pi Imepokelewa | 0 Pi Imegawiwa</b></p><p>Orodha kamili itawekwa hapa kila mwezi.</p></div>
+<div class="card"><h3 data-i18n="transparency">📊 Uwazi</h3><p><span data-i18n="thisMonth">Mwezi huu:</span> <b data-i18n="stats">0 Pi Imepokelewa | 0 Pi Imegawiwa</b></p><p data-i18n="listNote">Orodha kamili itawekwa hapa kila mwezi.</p></div>
 
 <div class="footer">
-<a href="/privacy.html">Privacy Policy</a> |
-<a href="/terms.html">Terms of Service</a>
+<a href="/privacy.html" data-i18n="privacy">Privacy Policy</a> |
+<a href="/terms.html" data-i18n="terms">Terms of Service</a>
 <br><br>
-Contact: waqfu.tanzania@gmail.com<br>
-© 2026 Waqfu - Dar es Salaam, Tanzania
+<span data-i18n="contact">Contact:</span> waqfu.tanzania@gmail.com<br>
+<span data-i18n="copyright">© 2026 Waqfu - Dar es Salaam, Tanzania</span>
 </div>
 
 <script>
@@ -64,11 +74,99 @@ Pi.init({ version: "2.0", sandbox: true });
 
 let mradiUliochaguliwa = "";
 let user = null;
+let lughaSasa = localStorage.getItem('waqfu_lang') || 'sw';
+
+// ===== LUGHA 3 - SWAHILI / ENGLISH / ARABIC =====
+const tafsiri = {
+sw: {
+subtitle:"Toa Waqf kwa ajili ya Akhera", location:"Dar es Salaam, Tanzania | Sio Benki, Sio Uwekezaji", testnet:"TESTNET MODE - Pesa za Majaribio Tu",
+login:"1. Ingia na Pi (Testnet)", notLogged:"Hujajingia bado",
+p1Title:"1. Wajane", p1Desc:"Msaada wa kila mwezi, chakula na kodi",
+p2Title:"2. Yatima", p2Desc:"Ada, nguo, chakula na matibabu",
+p3Title:"3. Walimu wa Madrasa", p3Desc:"Mishahara ili wafundishe vizuri",
+p4Title:"4. Ujenzi wa Misikiti na Madrasa", p4Desc:"Kujenga na kukarabati",
+p5Title:"5. Uchimbaji wa Visima", p5Desc:"Maji safi vijijini",
+give:"Toa Waqf", giveForm:"Toa Waqf", chooseType:"Chagua Aina:",
+optMoney:"Toa Pesa (Pi)", optItem:"Toa Kitu (Ardhi, Nyumba, Shamba)",
+confirm:"Thibitisha Waqf na Lipa kwa Pi",
+warnTitle:"ONYO:", warnText:"Kamwe usitume passphrase yako ya Pi kwa mtu yeyote, hata Waqfu. Wallet ya Waqfu inakuja hivi karibuni.",
+transparency:"📊 Uwazi", thisMonth:"Mwezi huu:", stats:"0 Pi Imepokelewa | 0 Pi Imegawiwa", listNote:"Orodha kamili itawekwa hapa kila mwezi.",
+privacy:"Privacy Policy", terms:"Terms of Service", contact:"Contact:", copyright:"© 2026 Waqfu - Dar es Salaam, Tanzania",
+kiasiPh:"Kiasi cha Pi - mfano 1", jinaPh:"Jina lako", simuPh:"Namba ya Simu",
+alertLogin:"Tafadhali ingia na Pi kwanza!", alertProject:"Chagua mradi kwanza!", alertAmount:"Weka kiasi sahihi cha Pi", alertName:"Weka jina lako",
+preparing:"Inaandaa malipo...", welcome:"Karibu, @", loginFail:"Imeshindikana kuingia: ", incomplete:"Una malipo ambayo hayajakamilika: ",
+serverApprove:"Inatuma kwa server kuidhinisha... Payment ID: ", serverApproved:"Server imeidhinisha. Subiri uthibitisho wa Wallet...",
+serverErr:"Hitilafu ya server kuidhinisha: ", completing:"Inakamilisha malipo...",
+successMsg:"✅ Asante! Waqf wako wa ", successMsg2:" Pi (Testnet) umepokelewa kwa mradi wa ", cancelled:"Malipo yameghairiwa.", errorWord:"Hitilafu: "
+},
+en: {
+subtitle:"Give Waqf for the Hereafter", location:"Dar es Salaam, Tanzania | Not a Bank, Not an Investment", testnet:"TESTNET MODE - Test Money Only",
+login:"1. Login with Pi (Testnet)", notLogged:"You are not logged in yet",
+p1Title:"1. Widows", p1Desc:"Monthly support, food and rent",
+p2Title:"2. Orphans", p2Desc:"School fees, clothes, food and medical care",
+p3Title:"3. Madrasa Teachers", p3Desc:"Salaries so they can teach well",
+p4Title:"4. Building Mosques and Madrasas", p4Desc:"Building and renovation",
+p5Title:"5. Digging Wells", p5Desc:"Clean water in villages",
+give:"Give Waqf", giveForm:"Give Waqf", chooseType:"Choose Type:",
+optMoney:"Give Money (Pi)", optItem:"Give Item (Land, House, Farm)",
+confirm:"Confirm Waqf and Pay with Pi",
+warnTitle:"WARNING:", warnText:"Never send your Pi passphrase to anyone, even Waqfu. Waqfu Wallet is coming soon.",
+transparency:"📊 Transparency", thisMonth:"This month:", stats:"0 Pi Received | 0 Pi Distributed", listNote:"Full list will be posted here every month.",
+privacy:"Privacy Policy", terms:"Terms of Service", contact:"Contact:", copyright:"© 2026 Waqfu - Dar es Salaam, Tanzania",
+kiasiPh:"Amount of Pi - e.g. 1", jinaPh:"Your name", simuPh:"Phone Number",
+alertLogin:"Please login with Pi first!", alertProject:"Choose a project first!", alertAmount:"Enter a correct Pi amount", alertName:"Enter your name",
+preparing:"Preparing payment...", welcome:"Welcome, @", loginFail:"Failed to login: ", incomplete:"You have an incomplete payment: ",
+serverApprove:"Sending to server for approval... Payment ID: ", serverApproved:"Server approved. Waiting for Wallet confirmation...",
+serverErr:"Server approval error: ", completing:"Completing payment...",
+successMsg:"✅ Thank you! Your Waqf of ", successMsg2:" Pi (Testnet) has been received for the project ", cancelled:"Payment cancelled.", errorWord:"Error: "
+},
+ar: {
+subtitle:"قدّم الوقف من أجل الآخرة", location:"دار السلام، تنزانيا | ليس بنكاً، وليس استثماراً", testnet:"وضع الاختبار - أموال تجريبية فقط",
+login:"1. تسجيل الدخول عبر Pi (Testnet)", notLogged:"لم تسجّل دخولك بعد",
+p1Title:"1. الأرامل", p1Desc:"دعم شهري، طعام وإيجار",
+p2Title:"2. الأيتام", p2Desc:"رسوم دراسية، ملابس، طعام وعلاج",
+p3Title:"3. معلمو المدارس", p3Desc:"رواتب ليعلموا بشكل جيد",
+p4Title:"4. بناء المساجد والمدارس", p4Desc:"البناء والترميم",
+p5Title:"5. حفر الآبار", p5Desc:"مياه نظيفة في القرى",
+give:"قدّم الوقف", giveForm:"قدّم الوقف", chooseType:"اختر النوع:",
+optMoney:"قدّم مالاً (Pi)", optItem:"قدّم شيئاً (أرض، بيت، مزرعة)",
+confirm:"تأكيد الوقف والدفع عبر Pi",
+warnTitle:"تحذير:", warnText:"لا ترسل عبارة مرور Pi الخاصة بك لأي شخص أبداً، حتى Waqfu. محفظة Waqfu قادمة قريباً.",
+transparency:"📊 الشفافية", thisMonth:"هذا الشهر:", stats:"0 Pi تم استلامها | 0 Pi تم توزيعها", listNote:"سيتم نشر القائمة الكاملة هنا كل شهر.",
+privacy:"سياسة الخصوصية", terms:"شروط الخدمة", contact:"تواصل:", copyright:"© 2026 وقفو - دار السلام، تنزانيا",
+kiasiPh:"مبلغ Pi - مثال 1", jinaPh:"اسمك", simuPh:"رقم الهاتف",
+alertLogin:"الرجاء تسجيل الدخول عبر Pi أولاً!", alertProject:"اختر مشروعاً أولاً!", alertAmount:"أدخل مبلغ Pi صحيح", alertName:"أدخل اسمك",
+preparing:"جارٍ تجهيز الدفع...", welcome:"أهلاً، @", loginFail:"فشل تسجيل الدخول: ", incomplete:"لديك دفعة غير مكتملة: ",
+serverApprove:"جارٍ الإرسال إلى الخادم للموافقة... معرف الدفع: ", serverApproved:"تمت الموافقة من الخادم. بانتظار تأكيد المحفظة...",
+serverErr:"خطأ في موافقة الخادم: ", completing:"جارٍ إكمال الدفع...",
+successMsg:"✅ شكراً لك! تم استلام وقفك بمقدار ", successMsg2:" Pi (Testnet) لمشروع ", cancelled:"تم إلغاء الدفع.", errorWord:"خطأ: "
+}
+};
+
+function badiliLugha(l){
+  lughaSasa = l;
+  localStorage.setItem('waqfu_lang', l);
+  document.documentElement.lang = l;
+  document.body.dir = (l === 'ar') ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    if(tafsiri[l] && tafsiri[l][key]) el.innerText = tafsiri[l][key];
+  });
+  document.getElementById('kiasi').placeholder = tafsiri[l].kiasiPh;
+  document.getElementById('jina').placeholder = tafsiri[l].jinaPh;
+  document.getElementById('simu').placeholder = tafsiri[l].simuPh;
+  document.getElementById('btn-sw').classList.toggle('active', l==='sw');
+  document.getElementById('btn-en').classList.toggle('active', l==='en');
+  document.getElementById('btn-ar').classList.toggle('active', l==='ar');
+  if(mradiUliochaguliwa){
+    document.getElementById('mradi').innerText = tafsiri[l].giveForm + ' - ' + mradiUliochaguliwa;
+  }
+}
 
 function chagua(m){
   mradiUliochaguliwa = m;
   document.getElementById('fomu').style.display='block';
-  document.getElementById('mradi').innerText='Toa Waqf - '+m;
+  document.getElementById('mradi').innerText= tafsiri[lughaSasa].giveForm + ' - '+m;
   document.getElementById('fomu').scrollIntoView({behavior:'smooth'});
   document.getElementById('ujumbe').innerText = '';
 }
@@ -78,9 +176,9 @@ async function loginPi(){
     const scopes = ['username','payments'];
     const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
     user = auth.user;
-    document.getElementById('mtumiaji').innerText = 'Karibu, @' + user.username;
-    alert('Umeingia kama @' + user.username);
-  }catch(e){ alert('Imeshindikana kuingia: ' + e.message); }
+    document.getElementById('mtumiaji').innerText = tafsiri[lughaSasa].welcome + user.username;
+    alert(tafsiri[lughaSasa].welcome + user.username);
+  }catch(e){ alert(tafsiri[lughaSasa].loginFail + e.message); }
 }
 
 async function onIncompletePaymentFound(payment){
@@ -89,7 +187,7 @@ async function onIncompletePaymentFound(payment){
       await fetch('/api/complete', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ paymentId: payment.identifier, txid: payment.transaction.txid }) });
     }
   }catch(e){ console.log(e); }
-  alert('Una malipo ambayo hayajakamilika: ' + payment.identifier);
+  alert(tafsiri[lughaSasa].incomplete + payment.identifier);
 }
 
 function wekaUjumbe(txt, aina){
@@ -102,15 +200,16 @@ async function tuma(){
   const kiasi = parseFloat(document.getElementById('kiasi').value);
   const jina = document.getElementById('jina').value.trim();
   const btn = document.getElementById('btnLipa');
+  const T = tafsiri[lughaSasa];
 
-  if(!user){ alert('Tafadhali ingia na Pi kwanza!'); return; }
-  if(!mradiUliochaguliwa){ alert('Chagua mradi kwanza!'); return; }
-  if(!kiasi || kiasi <= 0){ alert('Weka kiasi sahihi cha Pi'); return; }
-  if(!jina){ alert('Weka jina lako'); return; }
+  if(!user){ alert(T.alertLogin); return; }
+  if(!mradiUliochaguliwa){ alert(T.alertProject); return; }
+  if(!kiasi || kiasi <= 0){ alert(T.alertAmount); return; }
+  if(!jina){ alert(T.alertName); return; }
 
   btn.disabled = true;
-  btn.innerText = 'Inaandaa malipo...';
-  wekaUjumbe('Inaandaa malipo ya ' + kiasi + ' Pi kwa ' + mradiUliochaguliwa + '...');
+  btn.innerText = T.preparing;
+  wekaUjumbe(T.preparing + ' ' + kiasi + ' Pi...');
 
   try{
     await Pi.createPayment({
@@ -119,7 +218,7 @@ async function tuma(){
       metadata: { mradi: mradiUliochaguliwa, aina: document.getElementById('aina').value }
     }, {
       onReadyForServerApproval: async (paymentId) => {
-        wekaUjumbe('Inatuma kwa server kuidhinisha... Payment ID: ' + paymentId);
+        wekaUjumbe(T.serverApprove + paymentId);
         console.log('Ready for approval', paymentId);
         try{
           const res = await fetch('/api/approve', {
@@ -130,14 +229,14 @@ async function tuma(){
           const data = await res.json();
           console.log('Approve result', data);
           if(!res.ok) throw new Error('Server imeshindwa kuidhinisha');
-          wekaUjumbe('Server imeidhinisha. Subiri uthibitisho wa Wallet...');
+          wekaUjumbe(T.serverApproved);
         }catch(err){
-          wekaUjumbe('Hitilafu ya server kuidhinisha: ' + err.message, 'error');
+          wekaUjumbe(T.serverErr + err.message, 'error');
           console.error(err);
         }
       },
       onReadyForServerCompletion: async (paymentId, txid) => {
-        wekaUjumbe('Inakamilisha malipo...');
+        wekaUjumbe(T.completing);
         try{
           await fetch('/api/complete', {
             method: 'POST',
@@ -145,27 +244,29 @@ async function tuma(){
             body: JSON.stringify({ paymentId, txid })
           });
         }catch(e){ console.log(e); }
-        wekaUjumbe('✅ Asante! Waqf wako wa ' + kiasi + ' Pi (Testnet) umepokelewa kwa mradi wa ' + mradiUliochaguliwa + '. TxID: ' + txid, 'success');
+        wekaUjumbe(T.successMsg + kiasi + T.successMsg2 + mradiUliochaguliwa + '. TxID: ' + txid, 'success');
         btn.disabled = false;
-        btn.innerText = 'Thibitisha Waqf na Lipa kwa Pi';
+        btn.innerText = T.confirm;
       },
       onCancel: (paymentId) => {
-        wekaUjumbe('Malipo yameghairiwa.', 'error');
+        wekaUjumbe(T.cancelled, 'error');
         btn.disabled = false;
-        btn.innerText = 'Thibitisha Waqf na Lipa kwa Pi';
+        btn.innerText = T.confirm;
       },
       onError: (error, payment) => {
-        wekaUjumbe('Hitilafu: ' + error.message, 'error');
+        wekaUjumbe(T.errorWord + error.message, 'error');
         btn.disabled = false;
-        btn.innerText = 'Thibitisha Waqf na Lipa kwa Pi';
+        btn.innerText = T.confirm;
       }
     });
   }catch(e){
-    wekaUjumbe('Hitilafu: ' + e.message, 'error');
+    wekaUjumbe(T.errorWord + e.message, 'error');
     btn.disabled = false;
-    btn.innerText = 'Thibitisha Waqf na Lipa kwa Pi';
+    btn.innerText = T.confirm;
   }
 }
+// Weka lugha iliyohifadhiwa mara ukifungua ukurasa
+badiliLugha(lughaSasa);
 </script>
 </body>
 </html>
